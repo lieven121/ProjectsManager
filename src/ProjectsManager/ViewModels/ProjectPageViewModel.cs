@@ -36,6 +36,7 @@ public sealed partial class ProjectPageViewModel : ObservableObject
         Scripts = new ScriptsTabViewModel(shell, item);
         Scripts.RunStarted += (_, _) => SelectedTab = ScriptsTab;
         Release = new ReleaseTabViewModel(shell, item);
+        Archive = new ProjectArchiveViewModel(shell, item);
         item.PropertyChanged += OnItemPropertyChanged;
 
         LoadNotes(selectReadme: true);
@@ -45,6 +46,7 @@ public sealed partial class ProjectPageViewModel : ObservableObject
     public ProjectItemViewModel Item { get; }
     public ScriptsTabViewModel Scripts { get; }
     public ReleaseTabViewModel Release { get; }
+    public ProjectArchiveViewModel Archive { get; }
 
     private void OnItemPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

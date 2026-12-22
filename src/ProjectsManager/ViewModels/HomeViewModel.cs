@@ -9,6 +9,12 @@ public sealed partial class HomeViewModel(MainWindowViewModel shell) : Observabl
 
     public ObservableCollection<ProjectItemViewModel> Cards { get; } = [];
 
+    /// <summary>Archived projects matching the search.</summary>
+    public ObservableCollection<ArchiveItemViewModel> Archives { get; } = [];
+
+    public bool HasArchives => Archives.Count > 0;
+    public string ArchivesHeader => $"Archived projects ({Archives.Count})";
+
     [ObservableProperty]
     public partial string Summary { get; set; } = "Scanning…";
 
@@ -24,6 +30,11 @@ public sealed partial class HomeViewModel(MainWindowViewModel shell) : Observabl
             .ToList();
         Cards.Clear();
         foreach (var p in list) Cards.Add(p);
+
+        Archives.Clear();
+        foreach (var a in Shell.Archives.Where(a => a.Matches(q))) Archives.Add(a);
+        OnPropertyChanged(nameof(HasArchives));
+        OnPropertyChanged(nameof(ArchivesHeader));
         RefreshSummary();
     }
 

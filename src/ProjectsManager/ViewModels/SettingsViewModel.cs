@@ -28,6 +28,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         NotesFolderPattern = _draft.NotesFolderPattern;
         ScanDepth = _draft.ScanDepth;
         IgnoredFolders = string.Join(", ", _draft.IgnoredFolders);
+        ArchiveFolder = _draft.ArchiveFolder;
+        ArchiveExcluded = string.Join(", ", _draft.ArchiveExcludedFolders);
+        ArchiveFolderDefault = ProjectsManager.Core.ArchiveService.ResolveFolder(new AppSettings { RootFolders = _draft.RootFolders });
         AutoFetchIndex = Array.IndexOf(FetchMinutes, _draft.AutoFetchMinutes) is var i and >= 0 ? i : 2;
         ThemeIndex = (int)_draft.Theme;
         CloseActionIndex = (int)_draft.CloseAction;
@@ -55,6 +58,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial string NotesFolderPattern { get; set; }
     [ObservableProperty] public partial int ScanDepth { get; set; }
     [ObservableProperty] public partial string IgnoredFolders { get; set; }
+    [ObservableProperty] public partial string ArchiveFolder { get; set; }
+    [ObservableProperty] public partial string ArchiveExcluded { get; set; }
+    public string ArchiveFolderDefault { get; }
     [ObservableProperty] public partial int AutoFetchIndex { get; set; }
     [ObservableProperty] public partial int ThemeIndex { get; set; }
     [ObservableProperty] public partial int CloseActionIndex { get; set; }
@@ -119,6 +125,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _draft.CodeCommand = string.IsNullOrWhiteSpace(CodeCommand) ? "code" : CodeCommand.Trim();
         _draft.ClaudeCommand = string.IsNullOrWhiteSpace(ClaudeCommand) ? "claude" : ClaudeCommand.Trim();
         _draft.ClaudeEnabled = ClaudeEnabled;
+        _draft.ArchiveFolder = ArchiveFolder.Trim();
+        _draft.ArchiveExcludedFolders = [.. ArchiveExcluded.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
 
         _shell.ReplaceSettings(_draft);
 
@@ -131,7 +139,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _shell.GoHomeCommand.Execute(null);
         foreach (var p in _shell.Projects) p.NotifySettingsChanged();
         if (rescanNeeded) await _shell.RescanAsync(notify: true);
-        else { _shell.RebuildSidebar(); foreach (var p in _shell.Projects) p.RefreshLocalCounts(); }
+        else { _shell.RebuildSidebar(); foreach (var p in _shell.Projects) p.RefreshLocalCounts(); await _shell.RefreshArchivesAsync(); }
     }
 
     /// <summary>Raised when the hotkey text changes so the window can re-register it.</summary>

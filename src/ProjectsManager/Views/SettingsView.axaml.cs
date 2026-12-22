@@ -33,4 +33,9 @@ public partial class SettingsView : UserControl
     {
         if (await PickFolderAsync("Choose the notes folder") is { } path && Vm != null) Vm.NotesRoot = path;
     }
+
+    private async void BrowseArchive_Click(object? sender, RoutedEventArgs e)
+    {
+        if (await PickFolderAsync("Choose the archive folder") is { } path && Vm != null) Vm.ArchiveFolder = path;
+    }
 }

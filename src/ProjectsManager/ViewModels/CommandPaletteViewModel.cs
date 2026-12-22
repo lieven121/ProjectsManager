@@ -113,6 +113,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             list.Add(new(g, "Scripts", p.Name, () => page.SelectedTab = ProjectPageViewModel.ScriptsTab, 86));
             if (p.HasVersion) list.Add(new(g, "Release", $"{p.Name} · {p.VersionText}", () => page.SelectedTab = ProjectPageViewModel.ReleaseTab, 85));
             list.Add(new(g, "Project settings", p.Name, () => page.SelectedTab = ProjectPageViewModel.SettingsTab, 84));
+            list.Add(new(g, "Archive project…", $"{p.Name} · zip it and delete the folder", () => { page.SelectedTab = ProjectPageViewModel.SettingsTab; page.Archive.PrepareCommand.Execute(null); }, 60));
             if (page.ShowBranchNote) list.Add(new(g, "Branch notes", page.BranchNoteLabel, () => { page.SelectedTab = ProjectPageViewModel.NotesTab; page.OpenBranchNoteCommand.Execute(null); }, 83));
             foreach (var s in page.Scripts.Scripts)
                 list.Add(new("Run script", s.Name, $"{s.Command} · {s.FolderLabel}", () => s.RunCommand.Execute(null), 92));
@@ -139,6 +140,9 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             list.Add(new("Explorer", p.Name, p.Path, () => p.OpenExplorerCommand.Execute(null), 5 + rank));
             rank--;
         }
+
+        foreach (var a in _shell.Archives)
+            list.Add(new("Restore", a.Name, $"{a.Customer} · archived · {a.FileName}", () => a.RestoreCommand.Execute(null), 15));
 
         const string app = "App";
         list.Add(new(app, "All projects", "Home", () => _shell.GoHomeCommand.Execute(null), 30));

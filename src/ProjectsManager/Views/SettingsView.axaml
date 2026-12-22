@@ -110,6 +110,22 @@
           </StackPanel>
         </Grid>
 
+        <Grid ColumnDefinitions="*,24,*">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="Archive folder" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse…" Click="BrowseArchive_Click" Margin="6,0,0,0" />
+              <TextBox Text="{Binding ArchiveFolder}" PlaceholderText="{Binding ArchiveFolderDefault}" />
+            </DockPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Archived projects go here as {Customer}.{Project}.zip." />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Leave out of archives" />
+            <TextBox Text="{Binding ArchiveExcluded}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Folder names that can be rebuilt. A folder git tracks files in is always kept." />
+          </StackPanel>
+        </Grid>
+
         <StackPanel Spacing="8" IsVisible="{Binding HiddenProjects.Count}">
           <TextBlock Classes="h2" Text="Hidden projects" />
           <ItemsControl ItemsSource="{Binding HiddenProjects}">

@@ -662,6 +662,43 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
+
+            <!-- Archive: zip the project away and delete the folder -->
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Archive project" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Archive.Intro}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !Archive.HasPlan}">
+                <Button Content="Archive project…" Command="{Binding Archive.PrepareCommand}" IsEnabled="{Binding !Archive.IsPlanning}" />
+                <TextBlock Classes="muted" Text="Looking at the folder…" IsVisible="{Binding Archive.IsPlanning}" VerticalAlignment="Center" />
+              </StackPanel>
+
+              <Border x:Name="ArchiveConfirm" IsVisible="{Binding Archive.HasPlan}" Background="{DynamicResource AmberBg}" BorderBrush="{DynamicResource AmberLine}" BorderThickness="1" CornerRadius="12" Padding="14,12">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{Binding Archive.PlanSummary}" FontWeight="SemiBold" Foreground="{DynamicResource AmberInk}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Archive.Warnings}" IsVisible="{Binding Archive.HasWarnings}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='• {0}'}" Foreground="{DynamicResource AmberText}" TextWrapping="Wrap" FontSize="13" Margin="0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Spacing="2" IsVisible="{Binding Archive.HasSkipped}">
+                    <TextBlock Text="{Binding Archive.SkippedHeader}" Foreground="{DynamicResource AmberText}" FontSize="13" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding Archive.SkippedLines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Classes="mono" Text="{Binding}" Foreground="{DynamicResource AmberText}" FontSize="12.5" Margin="0,1" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="amber" Content="Archive and delete the folder" Command="{Binding Archive.ArchiveCommand}" />
+                    <Button Content="Cancel" Command="{Binding Archive.CancelCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

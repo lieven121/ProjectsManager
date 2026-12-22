@@ -1,26 +1,42 @@
 {
   "scripts": [
     {
-      "name": "Release & install",
+      "name": "Release \u0026 install",
       "command": "pwsh -NoProfile -File scripts/release.ps1",
       "output": "terminal",
+      "confirm": false,
       "pinned": true
     },
     {
       "name": "Reinstall current version",
       "command": "pwsh -NoProfile -File scripts/release.ps1 -Bump none",
-      "output": "terminal"
+      "output": "terminal",
+      "confirm": false,
+      "pinned": false
     },
     {
       "name": "Build editor",
       "command": "node node_modules/vite/bin/vite.js build",
       "cwd": "editor-src",
-      "output": "app"
+      "output": "app",
+      "confirm": false,
+      "pinned": false
+    },
+    {
+      "name": "Run",
+      "command": "dotnet run ProjectsManager.slnx",
+      "cwd": "src/ProjectsManager",
+      "output": "app",
+      "confirm": false,
+      "pinned": false
     }
   ],
   "version": {
     "tagPrefix": "v",
     "mainBranch": "main",
-    "files": ["Directory.Build.props"]
-  }
+    "files": [
+      "Directory.Build.props"
+    ]
+  },
+  "isEmpty": false
 }

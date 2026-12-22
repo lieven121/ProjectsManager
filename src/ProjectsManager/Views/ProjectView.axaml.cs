@@ -35,6 +35,7 @@ public partial class ProjectView : UserControl
             _vm.Release.LoadDocRequested -= OnLoadReleaseDoc;
             _vm.Scripts.OutputAppended -= OnOutputAppended;
             _vm.Scripts.CopyRequested -= OnCopyRequested;
+            _vm.Archive.PropertyChanged -= OnArchiveChanged;
         }
         _vm = DataContext as ProjectPageViewModel;
         if (_vm != null)
@@ -43,9 +44,17 @@ public partial class ProjectView : UserControl
             _vm.Release.LoadDocRequested += OnLoadReleaseDoc;
             _vm.Scripts.OutputAppended += OnOutputAppended;
             _vm.Scripts.CopyRequested += OnCopyRequested;
+            _vm.Archive.PropertyChanged += OnArchiveChanged;
             _vm.RequestCurrentNote();
             _vm.Release.RequestCurrentDoc();
         }
+    }
+
+    /// <summary>The archive confirmation sits at the bottom of the settings tab: scroll it into view.</summary>
+    private void OnArchiveChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProjectArchiveViewModel.HasPlan) && _vm?.Archive.HasPlan == true)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ArchiveConfirm.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);
     }
 
     private void OnLoadNote(object? sender, NoteLoadRequest r) => Editor.Show(r.Markdown, r.NotesFolder);

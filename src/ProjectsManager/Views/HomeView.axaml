@@ -18,6 +18,17 @@
 
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding Shell.IsFetching}" Height="3" MinHeight="3" />
 
+      <!-- Archive or restore in progress -->
+      <Border IsVisible="{Binding Shell.IsWorking}" Background="{DynamicResource AccentBg}" CornerRadius="12" Padding="14,10">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="small" Content="Cancel" Command="{Binding Shell.CancelWorkCommand}" IsVisible="{Binding Shell.WorkCanCancel}" Margin="12,0,0,0" />
+          <StackPanel Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Shell.WorkText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}" TextTrimming="CharacterEllipsis" />
+            <ProgressBar Value="{Binding Shell.WorkProgress}" Minimum="0" Maximum="100" Height="4" MinHeight="4" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
       <ItemsControl ItemsSource="{Binding Cards}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -70,6 +81,32 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+
+      <!-- Archived projects (zips in the archive folder) -->
+      <Expander Classes="fold" IsVisible="{Binding HasArchives}" IsExpanded="True">
+        <Expander.Header><TextBlock Classes="h2" Text="{Binding ArchivesHeader}" /></Expander.Header>
+        <ItemsControl ItemsSource="{Binding Archives}" MaxWidth="980" HorizontalAlignment="Left">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ArchiveItemViewModel">
+              <Border Classes="card" Padding="14,10" Margin="0,0,0,8">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Classes="small" Content="Show zip" Command="{Binding ShowInExplorerCommand}" ToolTip.Tip="{Binding Entry.ZipPath}" />
+                    <Button Classes="small primary" Content="Restore" Command="{Binding RestoreCommand}" IsEnabled="{Binding !$parent[UserControl].((vm:HomeViewModel)DataContext).Shell.IsWorking}" ToolTip.Tip="{Binding RestoreTip}" />
+                  </StackPanel>
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                      <TextBlock Classes="muted" Text="{Binding Customer}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Expander>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

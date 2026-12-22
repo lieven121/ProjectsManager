@@ -41,6 +41,12 @@ public sealed class AppSettings
     /// <summary>Folder name per project. Supports {Customer} and {Project}.</summary>
     public string NotesFolderPattern { get; set; } = "{Customer}.{Project}";
 
+    /// <summary>Where archived projects go as {Customer}.{Project}.zip. Empty means _Archive in the first root folder.</summary>
+    public string ArchiveFolder { get; set; } = "";
+
+    /// <summary>Folder names left out of archives because they can be rebuilt. Folders git tracks are always kept.</summary>
+    public List<string> ArchiveExcludedFolders { get; set; } = [.. ArchiveService.DefaultExcluded];
+
     /// <summary>Minutes between background git fetches; 0 turns it off.</summary>
     public int AutoFetchMinutes { get; set; } = 15;
 

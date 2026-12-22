@@ -16,6 +16,7 @@ Built with [Avalonia](https://avaloniaui.net/) 12 and .NET 11. The note editor i
 - **Claude Code sessions.** Recent sessions for the project with their titles and last prompts; resume one, continue the last or start a new one in a terminal. Can be turned off in Settings.
 - **Run scripts.** Define scripts per project, run them in a terminal tab or inside the app with live output, and pin them as buttons. Suggestions are picked up from `dotnet-tools.json`, AppHost and DbUpdate projects, and npm scripts.
 - **Versions and releases.** Reads versions from git tags (`v1.2.0`), `package.json` and `Directory.Build.props`, warns about mismatches, and has a release wizard: draft the notes, bump the version files, commit and tag. Branches keep their release notes in their own file, so they never conflict.
+- **Archive and restore.** Zip a project you no longer work on to `{Customer}.{Project}.zip` in an archive folder (`_Archive` in your first root by default) and delete the folder. Rebuildable folders (`node_modules`, `bin`, `obj`, `.vs`, …) are left out unless git tracks files in them; `.git` and untracked files are kept. The zip is read back before anything is deleted. Restore it from the home screen or with Ctrl+P.
 - **Ctrl+P command palette.** Go to a project, pull, open in any tool, run a script or switch tabs by typing a few letters (`pull web`, `code plan`).
 - **Light and dark themes**, a tray icon, a global hotkey (Ctrl+Alt+P) and start with Windows.
 
