@@ -16,6 +16,7 @@ public sealed class ProjectConfig
 
     public string? Customer { get; set; }
 
+    [JsonIgnore]
     public bool IsEmpty => Scripts.Count == 0 && Version == null && NotesPath == null && Customer == null;
 
     /// <summary>Local settings over team settings: same-named scripts are replaced, objects merge per field.</summary>

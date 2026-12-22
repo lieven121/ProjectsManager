@@ -1,7 +1,7 @@
 {
   "scripts": [
     {
-      "name": "Release \u0026 install",
+      "name": "Release & install",
       "command": "pwsh -NoProfile -File scripts/release.ps1",
       "output": "terminal",
       "confirm": false,
@@ -37,6 +37,5 @@
     "files": [
       "Directory.Build.props"
     ]
-  },
-  "isEmpty": false
+  }
 }

@@ -85,4 +85,14 @@ public class ProjectConfigTests
         Assert.Contains("\"version\": false", json);
         Assert.Contains("\"output\": \"terminal\"", json);
     }
+
+    [Fact]
+    public void Serialize_keeps_the_file_readable()
+    {
+        var json = ProjectConfigService.Serialize(new ProjectConfig { Scripts = [new ScriptDef { Name = "Release & install", Command = "a > b" }] });
+
+        Assert.Contains("\"Release & install\"", json);
+        Assert.Contains("\"a > b\"", json);
+        Assert.DoesNotContain("isEmpty", json, StringComparison.OrdinalIgnoreCase);
+    }
 }
