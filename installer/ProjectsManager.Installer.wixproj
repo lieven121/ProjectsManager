@@ -1,0 +1,18 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Per-user MSI for ProjectsManager. It packs a publish folder, so publish first
+    (self-contained, win-x64), then build this project with PublishDir set to that folder.
+    See "Build an installer" in the README; CI does the same for every version tag.
+
+    The version comes from Directory.Build.props. WiX 5 is used on purpose: later versions
+    come with the Open Source Maintenance Fee terms.
+  -->
+  <PropertyGroup>
+    <OutputName>ProjectsManager-win-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\artifacts\msi-input</PublishDir>
+    <DefineConstants>Version=$(Version);PublishDir=$(PublishDir);RepoRoot=$(MSBuildThisFileDirectory)..</DefineConstants>
+    <!-- Per-user files in %LOCALAPPDATA% use the files as key paths instead of HKCU values. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+</Project>

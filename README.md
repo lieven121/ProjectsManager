@@ -44,6 +44,7 @@ The screenshots use made-up demo projects.
 
 Get the latest build from [Releases](https://github.com/lieven121/ProjectsManager/releases/latest):
 
+- [ProjectsManager-win-x64.msi](https://github.com/lieven121/ProjectsManager/releases/latest/download/ProjectsManager-win-x64.msi): installer. Installs for the current user (no admin rights) into `%LOCALAPPDATA%\Programs\ProjectsManager` with a Start menu shortcut; a newer MSI upgrades in place and closes the running app first.
 - [ProjectsManager-win-x64.zip](https://github.com/lieven121/ProjectsManager/releases/latest/download/ProjectsManager-win-x64.zip): unzip anywhere and run `ProjectsManager.exe`. Includes .NET.
 - [ProjectsManager-win-x64-framework-dependent.zip](https://github.com/lieven121/ProjectsManager/releases/latest/download/ProjectsManager-win-x64-framework-dependent.zip): smaller, needs the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
 
@@ -80,6 +81,15 @@ The script shows its plan and asks before it starts. It:
 5. closes the installed app with `ProjectsManager.exe --quit` (it saves first), copies the new build, updates the Start menu shortcut and the "start with Windows" entry, and starts the app (`-NoLaunch`, `-NoInstall`).
 
 If a step fails before the commit, the version file is put back. Settings and notes are stored elsewhere, so reinstalling keeps them.
+
+### Build an installer
+
+`installer/` builds a per-user MSI with [WiX](https://wixtoolset.org/) 5 from a self-contained publish (CI does this for every version tag):
+
+```powershell
+dotnet publish src/ProjectsManager/ProjectsManager.csproj -c Release -r win-x64 --self-contained true -o artifacts/msi-input
+dotnet build installer/ProjectsManager.Installer.wixproj -c Release -o artifacts/msi
+```
 
 ### Editor
 

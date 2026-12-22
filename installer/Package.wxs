@@ -1,0 +1,60 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    Installs for the current user only (no admin rights) into %LOCALAPPDATA%\Programs\ProjectsManager,
+    the same folder scripts/release.ps1 installs to, with a Start menu shortcut.
+    Upgrades replace the previous version; settings and notes live elsewhere and are kept.
+  -->
+  <Package Name="ProjectsManager"
+           Manufacturer="Lieven De Troch"
+           Version="$(var.Version)"
+           UpgradeCode="A885C21F-EB45-4EC5-86B1-679F239A7A9F"
+           Scope="perUser"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.RepoRoot)\src\ProjectsManager\Assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/lieven121/ProjectsManager" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/lieven121/ProjectsManager/issues" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ProjectsManager" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="AppShortcut" Name="ProjectsManager" Description="Manage your local repositories"
+                  Target="[INSTALLFOLDER]ProjectsManager.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\ProjectsManager\Installer" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+
+    <Feature Id="Main" Title="ProjectsManager">
+      <Files Directory="INSTALLFOLDER" Include="$(var.PublishDir)\**" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <!-- A running copy (often hidden in the tray) holds its files: ask it to save and quit first.
+         Fails quietly when nothing is installed yet. -->
+    <CustomAction Id="QuitRunningApp" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]ProjectsManager.exe&quot; --quit"
+                  Execute="immediate" Return="ignore" />
+
+    <!-- Start the app after an interactive install or upgrade (not for silent installs). -->
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;[INSTALLFOLDER]ProjectsManager.exe&quot;"
+                  Execute="immediate" Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="QuitRunningApp" Before="InstallValidate" />
+      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT REMOVE AND UILevel &gt;= 4" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
