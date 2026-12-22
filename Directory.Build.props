@@ -1,6 +1,6 @@
 <Project>
   <!-- The app version. scripts/release.ps1 bumps it; the Release tab reads it. -->
   <PropertyGroup>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 </Project>
