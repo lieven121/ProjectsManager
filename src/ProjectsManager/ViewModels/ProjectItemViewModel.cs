@@ -52,7 +52,7 @@ public sealed partial class ProjectItemViewModel : ObservableObject
     public string FavoriteLabel => Favorite ? "Unpin" : "Pin to favorites";
 
     // ---- Git state ----
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Meta), nameof(Branch), nameof(GitLabel), nameof(GitShort), nameof(GitBrush), nameof(GitBackground), nameof(IsBehind), nameof(BehindText), nameof(BehindTitle), nameof(ChangesText), nameof(HasChanges), nameof(AheadText))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Meta), nameof(Branch), nameof(GitLabel), nameof(GitShort), nameof(GitBrush), nameof(GitBackground), nameof(IsBehind), nameof(BehindText), nameof(BehindTitle), nameof(ChangesText), nameof(HasChanges), nameof(AheadText), nameof(CanPush), nameof(HasCommitsToPush), nameof(PushLabel), nameof(PushTip))]
     public partial GitStatus Git { get; set; } = GitStatus.None;
 
     [ObservableProperty]
@@ -197,6 +197,39 @@ public sealed partial class ProjectItemViewModel : ObservableObject
             Git = await GitService.GetStatusAsync(Path);
             if (r.Success) _shell.Notify(behind > 0 ? $"Pulled {behind} commit{(behind == 1 ? "" : "s")} into {Name}. Up to date." : $"{Name} was already up to date.");
             else _shell.Notify($"Pull failed for {Name}: {r.Output}", error: true);
+        }
+        finally
+        {
+            GitBusy = false;
+            _shell.OnGitChanged();
+        }
+    }
+
+    /// <summary>Commits to push, or a branch that isn't on the remote yet.</summary>
+    /// <summary>Commits waiting for an existing upstream: for the home card and the palette.</summary>
+    public bool HasCommitsToPush => Info.HasGit && Git.Upstream != null && Git.Ahead > 0;
+    public bool CanPush => Info.HasGit && Git.Branch != null && (Git.Ahead > 0 || Git.Upstream == null);
+    public string PushLabel => Git.Upstream == null ? "Publish branch" : $"Push ↑{Git.Ahead}";
+    public string PushTip => Git.Upstream == null
+        ? $"Push {Git.Branch} to origin and track it"
+        : $"Push {Git.Ahead} commit{(Git.Ahead == 1 ? "" : "s")} and release tags to {Git.Upstream}";
+
+    [RelayCommand]
+    private async Task Push()
+    {
+        if (!Info.HasGit || Git.Branch == null) return;
+        GitBusy = true;
+        try
+        {
+            var ahead = Git.Ahead;
+            var publish = Git.Upstream == null;
+            var r = await GitService.PushAsync(Path, publish);
+            Git = await GitService.GetStatusAsync(Path);
+            if (r.Success)
+                _shell.Notify(publish ? $"Published {Git.Branch} of {Name} to origin."
+                    : ahead > 0 ? $"Pushed {ahead} commit{(ahead == 1 ? "" : "s")} of {Name}." : $"Pushed {Name}'s tags.");
+            else
+                _shell.Notify($"Push failed for {Name}: {r.Output}", error: true);
         }
         finally
         {

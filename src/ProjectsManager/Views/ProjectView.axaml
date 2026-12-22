@@ -162,6 +162,8 @@
             <WrapPanel ItemSpacing="8" LineSpacing="8">
               <Button Content="Fetch" Command="{Binding FetchCommand}" IsEnabled="{Binding !Item.GitBusy}" />
               <Button Classes="primary" Content="Pull" Command="{Binding PullCommand}" IsEnabled="{Binding !Item.GitBusy}" />
+              <Button Content="{Binding Item.PushLabel}" Command="{Binding Item.PushCommand}" IsEnabled="{Binding !Item.GitBusy}" IsVisible="{Binding Item.CanPush}" ToolTip.Tip="{Binding Item.PushTip}" />
+              <Button Content="Push" Command="{Binding Item.PushCommand}" IsEnabled="{Binding !Item.GitBusy}" IsVisible="{Binding !Item.CanPush}" ToolTip.Tip="Nothing to push but tags: pushes release tags origin doesn't have yet" />
               <TextBox Text="{Binding NewBranchName}" PlaceholderText="new-branch-name" Width="220" />
               <Button Content="Create branch" Command="{Binding CreateBranchCommand}" />
               <ProgressBar IsIndeterminate="True" IsVisible="{Binding Item.GitBusy}" Width="80" VerticalAlignment="Center" />

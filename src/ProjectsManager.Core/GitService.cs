@@ -218,10 +218,31 @@ public static partial class GitService
     }
 
     /// <summary>Pushes the current branch and its annotated tags.</summary>
-    public static async Task<GitResult> PushWithTagsAsync(string repo, CancellationToken ct = default)
+    public static Task<GitResult> PushWithTagsAsync(string repo, CancellationToken ct = default) => PushAsync(repo, publish: false, ct);
+
+    /// <summary>
+    /// Pushes the current branch and the annotated tags on it (release tags).
+    /// With <paramref name="publish"/> the branch has no upstream yet: push it to origin and track it.
+    /// </summary>
+    public static async Task<GitResult> PushAsync(string repo, bool publish, CancellationToken ct = default)
     {
-        var r = await Git(repo, TimeSpan.FromMinutes(5), ct, "push", "--follow-tags");
+        string[] args = publish ? ["push", "--follow-tags", "-u", "origin", "HEAD"] : ["push", "--follow-tags"];
+        var r = await Git(repo, TimeSpan.FromMinutes(5), ct, args);
         return new GitResult(r.Success, Combine(r));
+    }
+
+    /// <summary>Local tags that origin doesn't have. Empty when origin can't be reached.</summary>
+    public static async Task<IReadOnlyList<string>> UnpushedTagsAsync(string repo, CancellationToken ct = default)
+    {
+        var local = await ListTagsAsync(repo, ct);
+        if (local.Count == 0) return [];
+        var r = await Git(repo, TimeSpan.FromSeconds(30), ct, "ls-remote", "--tags", "--refs", "origin");
+        if (!r.Success) return [];
+        var remote = Lines(r.StdOut)
+            .Select(l => l.Split('\t') is [_, var name] ? name.Replace("refs/tags/", "") : null)
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        return local.Where(t => !remote.Contains(t)).ToList();
     }
 
     private static List<string> Lines(string s) =>

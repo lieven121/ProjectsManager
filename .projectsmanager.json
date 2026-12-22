@@ -8,6 +8,13 @@
       "pinned": true
     },
     {
+      "name": "Release, install & push",
+      "command": "pwsh -NoProfile -File scripts/release.ps1 -Push",
+      "output": "terminal",
+      "confirm": false,
+      "pinned": false
+    },
+    {
       "name": "Reinstall current version",
       "command": "pwsh -NoProfile -File scripts/release.ps1 -Bump none",
       "output": "terminal",

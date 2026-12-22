@@ -6,7 +6,8 @@
   1. Bumps <Version> in Directory.Build.props (patch by default).
   2. Runs the tests (optionally rebuilds the editor bundle first).
   3. Publishes a Release build to artifacts\publish\v<version>.
-  4. Commits the version bump and makes an annotated tag v<version> (not pushed).
+  4. Commits the version bump and makes an annotated tag v<version>. With -Push it pushes
+     both, and GitHub Actions builds the release download from the tag.
   5. Closes the installed app (it saves first), copies the new build to
      %LOCALAPPDATA%\Programs\ProjectsManager, updates the Start menu shortcut and the
      "start with Windows" entry, then starts it.
@@ -16,7 +17,7 @@
 .EXAMPLE
   .\scripts\release.ps1                 # 0.1.0 -> 0.1.1, test, publish, tag, install
 .EXAMPLE
-  .\scripts\release.ps1 -Bump minor     # 0.1.1 -> 0.2.0
+  .\scripts\release.ps1 -Bump minor -Push   # 0.1.1 -> 0.2.0, and publish it on GitHub
 .EXAMPLE
   .\scripts\release.ps1 -Bump none      # reinstall the current version, no commit or tag
 .EXAMPLE
@@ -34,6 +35,8 @@ param(
     # Include the .NET runtime (bigger, but runs without .NET installed).
     [switch]$SelfContained,
     [switch]$SkipTests,
+    # Push the commit and tag (GitHub Actions then builds the release download).
+    [switch]$Push,
     # No commit and no tag.
     [switch]$NoGit,
     # Publish only.
@@ -99,7 +102,7 @@ if (-not $NoGit) {
         Fail "Tag $tag already exists. Choose another version with -Bump or -Version."
     } else {
         $doGit = $true
-        $gitNote = "commit 'Release $tag' and tag $tag (not pushed)"
+        $gitNote = "commit 'Release $tag' and tag $tag $(if ($Push) { 'and push them' } else { '(not pushed)' })"
     }
 }
 
@@ -157,7 +160,15 @@ try {
         Invoke-Checked 'git commit' { git -C $root commit -q -m "Release $tag" -- Directory.Build.props }
         $committed = $true
         Invoke-Checked 'git tag' { git -C $root tag -a $tag -m "Release $tag" }
-        Info "Push when ready: git push --follow-tags"
+        if ($Push) {
+            Step "Push $tag"
+            # A failed push must not stop the install: the release is committed and tagged already.
+            git -C $root push --follow-tags
+            if ($LASTEXITCODE -eq 0) { Info "Pushed. GitHub Actions builds the download: https://github.com/lieven121/ProjectsManager/releases" }
+            else { Write-Warning "Push failed (exit code $LASTEXITCODE). Push later with: git push --follow-tags" }
+        } else {
+            Info "Push when ready: git push --follow-tags"
+        }
     }
 } catch {
     if ($bumping -and -not $committed) {

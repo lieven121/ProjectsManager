@@ -1,0 +1,93 @@
+name: CI
+
+# Every push and pull request: build and test.
+# A pushed version tag (v1.2.3): also publish and attach the downloads to a GitHub release.
+# Make one with: pwsh scripts/release.ps1 -Bump minor -Push
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      # The release tests make commits through the app's own git code.
+      - name: Git identity for tests
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.invalid"
+
+      - name: Test
+        run: dotnet test ProjectsManager.slnx -c Release
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Check the tag matches Directory.Build.props
+        shell: pwsh
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $version = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText.Trim()
+          if ("v$version" -ne $tag) { throw "Tag $tag does not match <Version>$version</Version> in Directory.Build.props." }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $app = 'src/ProjectsManager/ProjectsManager.csproj'
+          dotnet publish $app -c Release -r win-x64 --self-contained true  -o out/self-contained
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish $app -c Release -r win-x64 --self-contained false -o out/framework-dependent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Names without the version, so .../releases/latest/download/<name> always works.
+          Compress-Archive -Path out/self-contained/*       -DestinationPath ProjectsManager-win-x64.zip
+          Compress-Archive -Path out/framework-dependent/*  -DestinationPath ProjectsManager-win-x64-framework-dependent.zip
+          Get-Item *.zip | Format-Table Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } }
+
+      - name: Create the GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $notes = @"
+          ## Download
+
+          - **ProjectsManager-win-x64.zip**: unzip anywhere and run ``ProjectsManager.exe``. Includes .NET.
+          - **ProjectsManager-win-x64-framework-dependent.zip**: smaller; needs the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
+
+          Windows 10 or 11 with the WebView2 runtime (included in Windows 11).
+          "@
+          gh release create $tag ProjectsManager-win-x64.zip ProjectsManager-win-x64-framework-dependent.zip `
+            --title "ProjectsManager $tag" --notes $notes --generate-notes --verify-tag

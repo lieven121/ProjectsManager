@@ -70,6 +70,7 @@ public sealed partial class ReleaseTabViewModel : ObservableObject
             if (info == null || !info.Applies) return;
 
             VersionText = info.Display;
+            _ = RefreshPushStateAsync();
             OnMain = info.OnMainBranch;
             CurrentBranch = info.CurrentBranch ?? "";
             OnPropertyChanged(nameof(CanEditBranchNotes));
@@ -367,8 +368,6 @@ public sealed partial class ReleaseTabViewModel : ObservableObject
             _plan = null;
             HasPlan = false;
             IsDraft = false;
-            CanPush = true;
-            PushText = $"{fresh.Tag} is committed and tagged locally. Push the branch and tag to share it.";
             _shell.Notify(result.Message);
             await _item.RefreshGitAsync();
             _shell.OnGitChanged();
@@ -386,13 +385,32 @@ public sealed partial class ReleaseTabViewModel : ObservableObject
         _item.GitBusy = true;
         try
         {
-            var r = await GitService.PushWithTagsAsync(_item.Path);
-            if (r.Success) { CanPush = false; _shell.Notify("Pushed the release and its tag."); }
+            var r = await GitService.PushAsync(_item.Path, publish: _item.Git.Upstream == null);
+            if (r.Success) { CanPush = false; _shell.Notify("Pushed the release and its tags."); }
             else _shell.Notify("Push failed: " + r.Output, error: true);
             await _item.RefreshGitAsync();
             _shell.OnGitChanged();
         }
         finally { _busy = false; _item.GitBusy = false; }
+        await RefreshPushStateAsync();
+    }
+
+    /// <summary>
+    /// Offers Push when there are commits or version tags that origin doesn't have,
+    /// also for releases made outside the app (scripts/release.ps1).
+    /// </summary>
+    private async Task RefreshPushStateAsync()
+    {
+        if (!_item.Info.HasGit) { CanPush = false; return; }
+        var tags = await GitService.UnpushedTagsAsync(_item.Path);
+        var prefix = _item.Version?.TagPrefix ?? "v";
+        var versionTags = tags.Where(t => t.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && t.Length > prefix.Length && char.IsDigit(t[prefix.Length])).ToList();
+        var ahead = _item.Git.Ahead;
+        var parts = new List<string>();
+        if (ahead > 0) parts.Add($"{ahead} commit{(ahead == 1 ? "" : "s")}");
+        if (versionTags.Count > 0) parts.Add($"tag{(versionTags.Count == 1 ? "" : "s")} {string.Join(", ", versionTags)}");
+        CanPush = parts.Count > 0;
+        PushText = CanPush ? $"Not on the remote yet: {string.Join(" and ", parts)}. Push to share the release." : "";
     }
 }
 

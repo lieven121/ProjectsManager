@@ -107,6 +107,7 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             {
                 list.Add(new(g, "Git", p.Name, () => page.SelectedTab = ProjectPageViewModel.GitTab, 89));
                 list.Add(new(g, "Git pull", p.IsBehind ? $"{p.Name} · {p.BehindText} behind" : p.Name, () => page.PullCommand.Execute(null), 95));
+                list.Add(new(g, "Git push", p.CanPush ? $"{p.Name} · {p.PushTip}" : $"{p.Name} · nothing to push", () => p.PushCommand.Execute(null), p.CanPush ? 94 : 80));
                 list.Add(new(g, "Git fetch", p.Name, () => page.FetchCommand.Execute(null), 88));
             }
             if (claude) list.Add(new(g, "Claude sessions", p.Name, () => page.SelectedTab = ProjectPageViewModel.ClaudeTab, 87));
@@ -128,6 +129,8 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
             list.Add(new("Go to", p.Name, where, () => _shell.OpenProject(p), 50 + rank));
             if (p.Info.HasGit)
                 list.Add(new("Git pull", p.Name, p.IsBehind ? $"{p.BehindText} behind · {where}" : where, () => p.PullCommand.Execute(null), (p.IsBehind ? 40 : 20) + rank));
+            if (p.HasCommitsToPush)
+                list.Add(new("Git push", p.Name, $"{p.PushLabel} · {where}", () => p.PushCommand.Execute(null), 35 + rank));
             if (p.HasSolution)
                 list.Add(new("Visual Studio", p.Name, p.Info.Solutions[0], () => p.OpenSolutionCommand.Execute(null), 10 + rank));
             list.Add(new("VS Code", p.Name, p.Info.Workspaces.FirstOrDefault() ?? "folder", () => p.OpenCodeCommand.Execute(null), 10 + rank));

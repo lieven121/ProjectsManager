@@ -73,6 +73,7 @@
                 <WrapPanel ItemSpacing="6" LineSpacing="6">
                   <Button Classes="small primary" Content="Open" Command="{Binding OpenCommand}" />
                   <Button Classes="small amber" Content="Pull" Command="{Binding PullCommand}" IsVisible="{Binding IsBehind}" IsEnabled="{Binding !GitBusy}" />
+                  <Button Classes="small" Content="{Binding PushLabel}" Command="{Binding PushCommand}" IsVisible="{Binding HasCommitsToPush}" IsEnabled="{Binding !GitBusy}" ToolTip.Tip="{Binding PushTip}" />
                   <Button Classes="small vscode" Content="VS Code" Command="{Binding OpenCodeCommand}" />
                   <Button Classes="small clay" Content="Claude" Command="{Binding ClaudeNewCommand}" IsVisible="{Binding ClaudeEnabled}" />
                 </WrapPanel>

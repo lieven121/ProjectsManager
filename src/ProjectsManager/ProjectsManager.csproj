@@ -33,4 +33,13 @@
     <ProjectReference Include="..\ProjectsManager.Core\ProjectsManager.Core.csproj" />
   </ItemGroup>
 
+  <!-- SkiaSharp and HarfBuzz ship ~105 MB of native debug symbols; keep them out of a publish.
+       Our own .pdb files stay, so stack traces keep line numbers. -->
+  <Target Name="DropDependencyPdbsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Extension)' == '.pdb' and !$([System.String]::Copy('%(Filename)').StartsWith('ProjectsManager'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>

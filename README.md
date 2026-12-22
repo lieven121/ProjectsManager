@@ -40,10 +40,19 @@ The screenshots use made-up demo projects.
 - Git on the `PATH`
 - Optional: Windows Terminal, VS Code, Visual Studio, [Claude Code](https://claude.com/claude-code)
 
+## Download
+
+Get the latest build from [Releases](https://github.com/lieven121/ProjectsManager/releases/latest):
+
+- [ProjectsManager-win-x64.zip](https://github.com/lieven121/ProjectsManager/releases/latest/download/ProjectsManager-win-x64.zip): unzip anywhere and run `ProjectsManager.exe`. Includes .NET.
+- [ProjectsManager-win-x64-framework-dependent.zip](https://github.com/lieven121/ProjectsManager/releases/latest/download/ProjectsManager-win-x64-framework-dependent.zip): smaller, needs the [.NET 11 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/11.0).
+
+Each pushed version tag is built, tested and published by GitHub Actions (`.github/workflows/ci.yml`).
+
 ## Build and run
 
 ```powershell
-git clone https://github.com/<you>/ProjectsManager.git
+git clone https://github.com/lieven121/ProjectsManager.git
 cd ProjectsManager
 dotnet run --project src/ProjectsManager
 dotnet test
@@ -59,6 +68,7 @@ On first start, open **Settings** and add the folders that hold your projects, a
 .\scripts\release.ps1 -Bump none     # install the current version
 .\scripts\release.ps1                # bump the patch version, test, publish, commit + tag, install
 .\scripts\release.ps1 -Bump minor    # or major, or -Version 1.0.0
+.\scripts\release.ps1 -Bump minor -Push   # also push the commit and tag: GitHub Actions publishes the download
 ```
 
 The script shows its plan and asks before it starts. It:
@@ -66,7 +76,7 @@ The script shows its plan and asks before it starts. It:
 1. bumps `<Version>` in `Directory.Build.props`;
 2. runs the tests (`-SkipTests` to skip; `-BuildEditor` rebuilds the editor bundle first);
 3. publishes to `artifacts\publish\v<version>` (needs .NET installed; `-SelfContained` includes it);
-4. commits the bump and tags `v<version>`, without pushing. It stops if there are uncommitted changes (`-NoGit` skips this step);
+4. commits the bump and tags `v<version>`, and pushes both with `-Push`. It stops if there are uncommitted changes (`-NoGit` skips this step);
 5. closes the installed app with `ProjectsManager.exe --quit` (it saves first), copies the new build, updates the Start menu shortcut and the "start with Windows" entry, and starts the app (`-NoLaunch`, `-NoInstall`).
 
 If a step fails before the commit, the version file is put back. Settings and notes are stored elsewhere, so reinstalling keeps them.
@@ -124,7 +134,7 @@ The Release tab supports this workflow:
 1. A release is an annotated tag `vX.Y.Z` on the main branch. The tag is the source of truth.
 2. Feature branches don't touch version numbers. Each branch writes what it changes for users in `ReleaseNotes/unreleased/<branch>.md`, a file only that branch edits, so merges don't conflict.
 3. The app shows where a branch stands: `v1.2.0 +5` (commits since the tag), plus its commits and changed files compared to main.
-4. To release, switch to the main branch and use **Release → Draft release notes**. The draft combines the branch fragments, `open.md` and the commit subjects. You edit it, then **Commit and tag** writes `ReleaseNotes/v1.3.0.md`, bumps the version files, removes the merged fragments, commits and tags. **Push with tags** is a separate step.
+4. To release, switch to the main branch and use **Release → Draft release notes**. The draft combines the branch fragments, `open.md` and the commit subjects. You edit it, then **Commit and tag** writes `ReleaseNotes/v1.3.0.md`, bumps the version files, removes the merged fragments, commits and tags. **Push with tags** is a separate step; the Release tab offers it whenever commits or version tags aren't on the remote yet, and the Git tab has a Push button.
 5. For test builds, use prerelease tags (`v1.3.0-rc.1`). For hotfixes, branch from the tag and release from there.
 
 ## Code layout
