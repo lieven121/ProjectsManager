@@ -212,7 +212,7 @@ public static class ArchiveService
             var doomed = Path.Combine(parent, $".{Path.GetFileName(plan.ProjectPath)}.archived-{Guid.NewGuid().ToString("N")[..6]}");
             try
             {
-                Directory.Move(plan.ProjectPath, doomed);
+                MoveFolder(plan.ProjectPath, doomed, TimeSpan.FromSeconds(2));
             }
             catch (Exception e)
             {
@@ -243,7 +243,7 @@ public static class ArchiveService
             if (problem != null)
             {
                 // Put the project back; the zip is not used.
-                try { Directory.Move(doomed, plan.ProjectPath); }
+                try { MoveFolder(doomed, plan.ProjectPath, TimeSpan.FromSeconds(10)); }
                 catch (Exception e) { problem += $" The project folder is now at {doomed}; rename it back. ({e.Message})"; }
                 TryDeleteFile(partial);
                 throw new ArchiveException(problem);
@@ -452,7 +452,7 @@ public static class ArchiveService
                         }
                     }
                 }
-                Directory.Move(temp, target);
+                MoveFolder(temp, target, TimeSpan.FromSeconds(10));
             }
             catch (Exception e)
             {
@@ -493,6 +493,29 @@ public static class ArchiveService
             catch (IOException) { }
         }
         Directory.Delete(path, recursive: true);
+    }
+
+    /// <summary>
+    /// Renames a folder, retrying for a while: right after files are written, antivirus or the
+    /// search indexer often holds them open for a moment, which makes the rename fail.
+    /// </summary>
+    internal static void MoveFolder(string from, string to, TimeSpan patience)
+    {
+        var deadline = Environment.TickCount64 + (long)patience.TotalMilliseconds;
+        var wait = 50;
+        while (true)
+        {
+            try
+            {
+                Directory.Move(from, to);
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && Environment.TickCount64 < deadline && Directory.Exists(from) && !Directory.Exists(to))
+            {
+                Thread.Sleep(wait);
+                wait = Math.Min(wait * 2, 500);
+            }
+        }
     }
 
     private static void TryDeleteFile(string path)
