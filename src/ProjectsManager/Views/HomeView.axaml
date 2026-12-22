@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProjectsManager.ViewModels"
+             x:Class="ProjectsManager.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="28,26,28,40" Spacing="20">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+          <Button Content="Fetch all" Command="{Binding Shell.FetchAllCommand}" IsEnabled="{Binding !Shell.IsFetching}" />
+          <Button Content="Rescan folders" Command="{Binding Shell.RescanCommand}" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h1" Text="All projects" />
+          <TextBlock Classes="muted" FontSize="14" Text="{Binding Summary}" />
+        </StackPanel>
+      </DockPanel>
+
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding Shell.IsFetching}" Height="3" MinHeight="3" />
+
+      <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemWidth="330" ItemSpacing="0" LineSpacing="0" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:ProjectItemViewModel">
+            <Border Classes="card" Classes.behind="{Binding IsBehind}" Margin="0,0,14,14">
+              <StackPanel Spacing="12">
+                <DockPanel>
+                  <Border Classes="avatar" DockPanel.Dock="Left" Width="40" Height="40" Background="{Binding Accent}" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Initial}" FontSize="18" />
+                  </Border>
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" Text="Pinned" IsVisible="{Binding Favorite}" VerticalAlignment="Top" />
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" Text="{Binding Customer}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                  </StackPanel>
+                </DockPanel>
+
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Border Classes="pill" IsVisible="{Binding Info.HasGit}">
+                    <TextBlock Classes="mono" Text="{Binding Branch}" />
+                  </Border>
+                  <Border Classes="pill" Background="{Binding GitBackground}">
+                    <TextBlock Text="{Binding GitLabel}" Foreground="{Binding GitBrush}" FontSize="12.5" FontWeight="SemiBold" />
+                  </Border>
+                  <Border Classes="pill" IsVisible="{Binding HasVersion}" ToolTip.Tip="{Binding VersionWarning}" Classes.warn="{Binding HasVersionWarning}">
+                    <Border.Styles>
+                      <Style Selector="Border.warn"><Setter Property="Background" Value="{DynamicResource AmberBg}" /></Style>
+                    </Border.Styles>
+                    <TextBlock Classes="mono" Text="{Binding VersionText}" />
+                  </Border>
+                  <Border Classes="pill" IsVisible="{Binding HasChanges}">
+                    <TextBlock Text="{Binding ChangesText}" FontSize="12.5" Foreground="{DynamicResource Ink2}" />
+                  </Border>
+                </WrapPanel>
+
+                <TextBlock Classes="muted" Text="{Binding Stats}" />
+
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Classes="small primary" Content="Open" Command="{Binding OpenCommand}" />
+                  <Button Classes="small amber" Content="Pull" Command="{Binding PullCommand}" IsVisible="{Binding IsBehind}" IsEnabled="{Binding !GitBusy}" />
+                  <Button Classes="small vscode" Content="VS Code" Command="{Binding OpenCodeCommand}" />
+                  <Button Classes="small clay" Content="Claude" Command="{Binding ClaudeNewCommand}" IsVisible="{Binding ClaudeEnabled}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

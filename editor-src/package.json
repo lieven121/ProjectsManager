@@ -1,0 +1,16 @@
+{
+  "name": "projectsmanager-editor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Milkdown WYSIWYG markdown editor bundled for the ProjectsManager WebView. Output goes to src/ProjectsManager/EditorAssets.",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@milkdown/crepe": "7.25.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

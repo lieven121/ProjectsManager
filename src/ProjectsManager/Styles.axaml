@@ -1,0 +1,200 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Bg}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontFamily" Value="{StaticResource Display}" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <!-- Buttons -->
+  <Style Selector="Button, SplitButton /template/ Button, DropDownButton">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="Button, SplitButton, DropDownButton">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{DynamicResource Accent}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <!-- Launcher buttons in the colours of the apps they open (same in light and dark). -->
+  <Style Selector="Button.vs">
+    <Setter Property="Background" Value="#7B4FC2" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.vs:pointerover /template/ ContentPresenter, Button.vs:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#8D64D0" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.vscode">
+    <Setter Property="Background" Value="#007ACC" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.vscode:pointerover /template/ ContentPresenter, Button.vscode:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1C8DDB" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.explorer">
+    <Setter Property="Background" Value="#FFC83D" />
+    <Setter Property="Foreground" Value="#3B2A00" />
+  </Style>
+  <Style Selector="Button.explorer:pointerover /template/ ContentPresenter, Button.explorer:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#FFD566" />
+    <Setter Property="Foreground" Value="#3B2A00" />
+  </Style>
+  <Style Selector="Button.terminal">
+    <Setter Property="Background" Value="#0C0C0C" />
+    <Setter Property="Foreground" Value="#F2F2F2" />
+    <Setter Property="BorderBrush" Value="#3C4250" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.terminal:pointerover /template/ ContentPresenter, Button.terminal:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#262626" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="BorderBrush" Value="#5A6170" />
+  </Style>
+  <Style Selector="Button.clay">
+    <Setter Property="Background" Value="{DynamicResource Clay}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.clay:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ClayHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.amber">
+    <Setter Property="Background" Value="{DynamicResource Amber}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAmber}" />
+  </Style>
+  <Style Selector="Button.amber:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmberHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAmber}" />
+  </Style>
+  <Style Selector="Button.small">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+
+  <!-- Small borderless icon button -->
+  <Style Selector="Button.icon">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RowHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+  </Style>
+
+
+  <!-- Foldout sections: flat, full width, heading as header -->
+  <Style Selector="Expander.fold">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="Expander.fold /template/ ToggleButton#ExpanderHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="Expander.fold /template/ Border#ExpanderContent">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Sidebar and list rows -->
+  <Style Selector="Button.row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="MinHeight" Value="44" />
+  </Style>
+  <Style Selector="Button.row:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RowHover}" />
+  </Style>
+  <Style Selector="Button.row.selected">
+    <Setter Property="Background" Value="{DynamicResource RowSelected}" />
+  </Style>
+  <Style Selector="Button.row.selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RowSelectedHover}" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.card.behind">
+    <Setter Property="BorderBrush" Value="{DynamicResource AmberLine}" />
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Background" Value="{DynamicResource Pill}" />
+  </Style>
+  <Style Selector="Border.avatar">
+    <Setter Property="CornerRadius" Value="9" />
+  </Style>
+  <Style Selector="Border.avatar > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource OnAvatar}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="TabControl">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <!-- Project page: indent only the tab headers, let the content use the full width. -->
+  <Style Selector="TabControl.page /template/ ItemsPresenter#PART_ItemsPresenter">
+    <Setter Property="Margin" Value="24,0,0,0" />
+  </Style>
+  <Style Selector="TabItem">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="4,0,18,0" />
+  </Style>
+
+  <Style Selector="ListBox.notes ListBoxItem">
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="ListBox.notes">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+</Styles>

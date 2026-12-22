@@ -1,0 +1,132 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProjectsManager.ViewModels"
+             x:Class="ProjectsManager.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,12">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="primary" Content="Save" Command="{Binding SaveCommand}" />
+        <Button Content="Cancel" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </Border>
+    <ScrollViewer>
+      <StackPanel Margin="28,26,28,40" Spacing="26" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="h1" Text="Settings" />
+          <TextBlock Classes="muted" FontSize="12.5" Text="{Binding AppVersionText}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="Root folders to scan" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="The first folder below a root is the customer: D:\Projects\Acme\Webshop is project Webshop for customer Acme." />
+          <ItemsControl ItemsSource="{Binding Roots}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="card" Padding="14,6,6,6" Margin="0,2">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="small" Content="Remove"
+                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveRootCommand}" CommandParameter="{Binding}" />
+                    <TextBlock Classes="mono" FontSize="13.5" Text="{Binding}" VerticalAlignment="Center" />
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Add root folder…" Click="AddRoot_Click" />
+            <Button Content="Add a single project…" Click="AddProject_Click" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding ManualProjects}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="card" Padding="14,6,6,6" Margin="0,2">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="small" Content="Remove"
+                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveManualProjectCommand}" CommandParameter="{Binding}" />
+                    <TextBlock Classes="muted" DockPanel.Dock="Left" Text="Project" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Classes="mono" FontSize="13.5" Text="{Binding}" VerticalAlignment="Center" />
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,24,*" RowDefinitions="Auto,18,Auto,18,Auto,18,Auto,18,Auto">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="Notes folder" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Browse…" Click="BrowseNotes_Click" Margin="6,0,0,0" />
+              <TextBox Text="{Binding NotesRoot}" />
+            </DockPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Note folder per project" />
+            <TextBox Text="{Binding NotesFolderPattern}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Scan depth" />
+            <ComboBox ItemsSource="{Binding DepthOptions}" SelectedItem="{Binding ScanDepth}" MinWidth="120" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Skip folders" />
+            <TextBox Text="{Binding IgnoredFolders}" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="4" Spacing="6">
+            <TextBlock Classes="h2" Text="Background git fetch" />
+            <ComboBox ItemsSource="{Binding FetchOptions}" SelectedIndex="{Binding AutoFetchIndex}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="4" Grid.Column="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Close and minimize" />
+            <ComboBox ItemsSource="{Binding CloseOptions}" SelectedIndex="{Binding CloseActionIndex}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="6" Spacing="6">
+            <TextBlock Classes="h2" Text="On Windows sign-in" />
+            <ComboBox ItemsSource="{Binding StartupOptions}" SelectedIndex="{Binding StartupIndex}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Grid.Row="6" Grid.Column="2" Spacing="6">
+            <TextBlock Classes="h2" Text="Show window hotkey" />
+            <TextBox Text="{Binding Hotkey}" PlaceholderText="Ctrl+Alt+P" />
+          </StackPanel>
+
+          <StackPanel Grid.Row="8" Spacing="6">
+            <TextBlock Classes="h2" Text="Theme" />
+            <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedIndex="{Binding ThemeIndex}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,24,*">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="VS Code command" />
+            <TextBox Text="{Binding CodeCommand}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <CheckBox IsChecked="{Binding ClaudeEnabled}" Content="Claude Code integration" FontWeight="SemiBold" ToolTip.Tip="Claude buttons, session counts and the Claude sessions tab" />
+            <TextBox Text="{Binding ClaudeCommand}" IsEnabled="{Binding ClaudeEnabled}" PlaceholderText="claude" ToolTip.Tip="Command used to start Claude Code" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="8" IsVisible="{Binding HiddenProjects.Count}">
+          <TextBlock Classes="h2" Text="Hidden projects" />
+          <ItemsControl ItemsSource="{Binding HiddenProjects}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="card" Padding="14,6,6,6" Margin="0,2">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="small" Content="Show again"
+                            Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).UnhideProjectCommand}" CommandParameter="{Binding}" />
+                    <TextBlock Classes="mono" FontSize="13.5" Text="{Binding}" VerticalAlignment="Center" />
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

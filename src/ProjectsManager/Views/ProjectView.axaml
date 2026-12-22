@@ -1,0 +1,670 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProjectsManager.ViewModels"
+             xmlns:m="using:ProjectsManager.Core.Models"
+             xmlns:c="using:ProjectsManager.Controls"
+             x:Class="ProjectsManager.Views.ProjectView"
+             x:DataType="vm:ProjectPageViewModel">
+  <DockPanel>
+
+    <!-- Header -->
+    <StackPanel DockPanel.Dock="Top" Margin="28,24,28,0" Spacing="14">
+      <DockPanel>
+        <Border Classes="avatar" DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="12" Background="{Binding Item.Accent}" Margin="0,0,14,0">
+          <TextBlock Text="{Binding Item.Initial}" FontSize="22" />
+        </Border>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Command="{Binding GoToGitCommand}" IsVisible="{Binding Item.Info.HasGit}" ToolTip.Tip="Branches and pull">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="mono" Text="{Binding Item.Branch}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Item.GitShort}" Foreground="{Binding Item.GitBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <ToggleButton IsChecked="{Binding Item.Favorite}" Content="{Binding Item.FavoriteLabel}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Classes="h1" Text="{Binding Item.Name}" TextTrimming="CharacterEllipsis" />
+          <SelectableTextBlock Classes="mono" Foreground="{DynamicResource Muted}" Text="{Binding Item.CustomerAndPath}" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- Behind warning -->
+      <Border IsVisible="{Binding Item.IsBehind}" Background="{DynamicResource AmberBg}" BorderBrush="{DynamicResource AmberLine}" BorderThickness="1" CornerRadius="12" Padding="14,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Content="See incoming" Command="{Binding GoToGitCommand}" />
+            <Button Classes="amber" Content="Pull now" Command="{Binding PullCommand}" IsEnabled="{Binding !Item.GitBusy}" />
+          </StackPanel>
+          <PathIcon DockPanel.Dock="Left" Data="M12 2 23 21H1z M11 9h2v6h-2z M11 17h2v2h-2z" Foreground="{DynamicResource Amber}" Width="22" Height="22" Margin="0,0,12,0" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Item.BehindTitle}" FontWeight="SemiBold" Foreground="{DynamicResource AmberInk}" TextWrapping="Wrap" />
+            <TextBlock Text="Pull before you continue, so you don't build on old code." Foreground="{DynamicResource AmberText}" FontSize="13" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Launch buttons -->
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding Item.HasSolution}">
+          <Button Classes="vs" Content="{Binding Item.SolutionLabel}" Command="{Binding Item.OpenSolutionCommand}" />
+          <Button Classes="vs" Content="▾" Padding="10,6" IsVisible="{Binding Item.HasManySolutions}" Click="Solutions_Click" ToolTip.Tip="Other solutions" />
+        </StackPanel>
+        <Button Content="No solution found" IsVisible="{Binding !Item.HasSolution}" IsEnabled="False" />
+        <Button Classes="vscode" Content="{Binding Item.CodeLabel}" Command="{Binding Item.OpenCodeCommand}" />
+        <Button Classes="explorer" Content="Explorer" Command="{Binding Item.OpenExplorerCommand}" />
+        <Button Classes="terminal" Content="Terminal" Command="{Binding Item.OpenTerminalCommand}" />
+        <Button Classes="clay" Content="Claude Code" Command="{Binding Item.ClaudeNewCommand}" IsVisible="{Binding Item.ClaudeEnabled}" />
+        <ItemsControl ItemsSource="{Binding Scripts.Pinned}" IsVisible="{Binding Scripts.HasPinned}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ScriptItem">
+              <Button Command="{Binding RunCommand}" ToolTip.Tip="{Binding Command}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="▶" FontSize="11" Foreground="{DynamicResource GoodInk}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </WrapPanel>
+    </StackPanel>
+
+    <TabControl Classes="page" SelectedIndex="{Binding SelectedTab}" Margin="0,8,0,0">
+
+      <!-- ============ Notes ============ -->
+      <TabItem Header="Notes">
+        <Grid ColumnDefinitions="250,*">
+          <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,1,0" Padding="10,12">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+                <StackPanel Margin="6,0,0,0" Spacing="1">
+                  <TextBlock Text="Notes" FontWeight="SemiBold" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding OpenNotesFolderCommand}" ToolTip.Tip="Open in Explorer" VerticalAlignment="Top">
+                      <PathIcon Data="M2 5.5A1.5 1.5 0 0 1 3.5 4h5l2 2h10A1.5 1.5 0 0 1 22 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5z" Width="15" Height="15" />
+                    </Button>
+                    <SelectableTextBlock Classes="mono" Foreground="{DynamicResource Muted}" FontSize="11.5" Text="{Binding NotesFolder}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </DockPanel>
+                </StackPanel>
+                <TextBox Text="{Binding NoteSearch}" PlaceholderText="Search notes" KeyDown="NoteSearch_KeyDown" ToolTip.Tip="Searches names and text">
+                  <TextBox.InnerLeftContent>
+                    <PathIcon Data="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" Width="13" Height="13" Margin="10,0,0,0" Foreground="{DynamicResource Muted}" />
+                  </TextBox.InnerLeftContent>
+                </TextBox>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="small" Content="New" Command="{Binding NewNoteCommand}" Margin="6,0,0,0" />
+                  <TextBox Text="{Binding NewNoteName}" PlaceholderText="New note name" KeyDown="NewNote_KeyDown" ToolTip.Tip="Use Folder/Name to create it in a subfolder" />
+                </DockPanel>
+                <Button Classes="small" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" IsVisible="{Binding ShowBranchNote}"
+                        Command="{Binding OpenBranchNoteCommand}" ToolTip.Tip="Private notes for this git branch, kept in the notes folder (not in the repository)">
+                  <TextBlock Text="{Binding BranchNoteLabel}" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Top" Classes="muted" Text="No notes match." Margin="6,4" IsVisible="{Binding NoSearchResults}" />
+              <ListBox Classes="notes" ItemsSource="{Binding Notes}" SelectedItem="{Binding ListSelectedNote}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="m:NoteFile">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="muted" Text="Default · opens first" IsVisible="{Binding IsReadme}" />
+                      <TextBlock Classes="muted" Text="{Binding Folder}" IsVisible="{Binding Folder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+
+          <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1" Padding="16,8">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasNote}">
+                  <Button Classes="small" Content="Rename" Command="{Binding StartRenameCommand}" IsVisible="{Binding !IsRenaming}" />
+                  <Button Classes="small" Content="Open in VS Code" Command="{Binding OpenNoteInCodeCommand}" />
+                  <Button Classes="small" Content="Delete" x:Name="DeleteButton" IsEnabled="{Binding CanDeleteNote}" ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding DeleteTip}">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="10" MaxWidth="260">
+                          <TextBlock Text="Move this note to the Recycle Bin?" TextWrapping="Wrap" />
+                          <Button Classes="small" Content="Delete note" Click="DeleteConfirm_Click" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding !IsRenaming}" ClipToBounds="True">
+                  <TextBlock Classes="mono" Text="{Binding NoteTitle}" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted" Text="{Binding SaveStatus}" VerticalAlignment="Center" Classes.dirty="{Binding IsDirty}">
+                    <TextBlock.Styles>
+                      <Style Selector="TextBlock.dirty"><Setter Property="Foreground" Value="{DynamicResource Amber}" /></Style>
+                    </TextBlock.Styles>
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsRenaming}" ClipToBounds="True">
+                  <TextBox Text="{Binding RenameText}" Width="260" KeyDown="Rename_KeyDown" x:Name="RenameBox" />
+                  <Button Classes="small primary" Content="Rename" Command="{Binding ConfirmRenameCommand}" />
+                  <Button Classes="small" Content="Cancel" Command="{Binding CancelRenameCommand}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <c:MarkdownEditor x:Name="Editor" />
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============ Git ============ -->
+      <TabItem Header="Git">
+        <ScrollViewer BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+          <StackPanel Margin="28,20" Spacing="20" MaxWidth="1000" HorizontalAlignment="Left">
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Content="Fetch" Command="{Binding FetchCommand}" IsEnabled="{Binding !Item.GitBusy}" />
+              <Button Classes="primary" Content="Pull" Command="{Binding PullCommand}" IsEnabled="{Binding !Item.GitBusy}" />
+              <TextBox Text="{Binding NewBranchName}" PlaceholderText="new-branch-name" Width="220" />
+              <Button Content="Create branch" Command="{Binding CreateBranchCommand}" />
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding Item.GitBusy}" Width="80" VerticalAlignment="Center" />
+            </WrapPanel>
+            <TextBlock Classes="muted" FontSize="14" Text="{Binding GitInfo}" />
+
+            <UniformGrid Columns="3" HorizontalAlignment="Left" Width="600">
+              <Border Classes="card" Margin="0,0,12,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding Item.Git.Behind}" FontSize="28" FontWeight="SemiBold" Foreground="{Binding Item.GitBrush}" />
+                  <TextBlock Classes="muted" Text="Behind the remote" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Margin="0,0,12,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding Item.Git.Ahead}" FontSize="28" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted" Text="Ahead, not pushed" />
+                </StackPanel>
+              </Border>
+              <Border Classes="card" Margin="0,0,12,0">
+                <StackPanel>
+                  <TextBlock Text="{Binding Item.Git.Changes}" FontSize="28" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted" Text="Uncommitted changes" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+
+            <StackPanel Spacing="6" IsVisible="{Binding HasIncoming}">
+              <TextBlock Classes="h2" Text="Incoming commits" />
+              <ItemsControl ItemsSource="{Binding Incoming}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="m:GitCommit">
+                    <Border Background="{DynamicResource Card}" CornerRadius="8" Padding="12,8" Margin="0,2">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Classes="mono" Text="{Binding Sha}" Foreground="{DynamicResource Amber}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Margin="12,0,0,0">
+                          <Run Text="{Binding Author}" /><Run Text=" · " /><Run Text="{Binding When}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Branches" />
+              <ItemsControl ItemsSource="{Binding Branches}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="m:GitBranch">
+                    <Border Background="{DynamicResource Card}" CornerRadius="10" Padding="14,6,6,6" Margin="0,2"
+                            BorderThickness="1" BorderBrush="{DynamicResource Line}" Classes.current="{Binding IsCurrent}">
+                      <Border.Styles>
+                        <Style Selector="Border.current"><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
+                      </Border.Styles>
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="small" Content="Checkout" IsVisible="{Binding !IsCurrent}"
+                                Command="{Binding $parent[UserControl].((vm:ProjectPageViewModel)DataContext).CheckoutCommand}" CommandParameter="{Binding}" />
+                        <TextBlock DockPanel.Dock="Right" Text="Checked out" Foreground="{DynamicResource AccentInk}" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="13" />
+                        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center" MinHeight="30">
+                          <TextBlock Classes="mono" FontSize="13.5" Text="{Binding Name}" VerticalAlignment="Center" />
+                          <TextBlock Classes="muted" Text="remote only" IsVisible="{Binding IsRemoteOnly}" VerticalAlignment="Center" />
+                          <TextBlock Classes="muted" Text="upstream gone" IsVisible="{Binding UpstreamGone}" VerticalAlignment="Center" />
+                          <TextBlock FontSize="13" Foreground="{DynamicResource Amber}" VerticalAlignment="Center" IsVisible="{Binding HasBehind}">
+                            <Run Text="↓" /><Run Text="{Binding Behind}" />
+                          </TextBlock>
+                          <TextBlock FontSize="13" Foreground="{DynamicResource AccentInk}" VerticalAlignment="Center" IsVisible="{Binding HasAhead}">
+                            <Run Text="↑" /><Run Text="{Binding Ahead}" />
+                          </TextBlock>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============ Claude ============ -->
+      <TabItem Header="Claude sessions" IsVisible="{Binding Item.ClaudeEnabled}">
+        <ScrollViewer BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+          <StackPanel Margin="28,20" Spacing="14" MaxWidth="1000" HorizontalAlignment="Left">
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Classes="clay" Content="New session" Command="{Binding Item.ClaudeNewCommand}" />
+              <Button Content="Continue last" Command="{Binding Item.ClaudeContinueCommand}" />
+              <Button Content="Refresh" Command="{Binding LoadSessionsCommand}" />
+            </WrapPanel>
+            <SelectableTextBlock Classes="mono" Foreground="{DynamicResource Muted}" Text="{Binding SessionFolder}" />
+            <Border Classes="card" IsVisible="{Binding NoSessions}" BorderThickness="1">
+              <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap"
+                         Text="No Claude Code sessions for this folder yet. New session opens a terminal here and starts claude." />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Sessions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ClaudeSessionItem">
+                  <Border Classes="card" Margin="0,0,0,8" Padding="16,12">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Content="Resume" Command="{Binding ResumeCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" IsVisible="{Binding HasLastPrompt}" TextTrimming="CharacterEllipsis">
+                          <Run Text="Last: " /><Run Text="{Binding LastPrompt}" />
+                        </TextBlock>
+                        <TextBlock Classes="muted" Text="{Binding Meta}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- ============ Scripts ============ -->
+      <TabItem Header="Scripts">
+        <Grid RowDefinitions="*,Auto,Auto">
+          <ScrollViewer BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+            <StackPanel Margin="28,20" Spacing="18" MaxWidth="1000" HorizontalAlignment="Left">
+
+              <!-- Confirmation for scripts marked "confirm" -->
+              <Border IsVisible="{Binding Scripts.HasPendingConfirm}" Background="{DynamicResource AmberBg}" BorderBrush="{DynamicResource AmberLine}" BorderThickness="1" CornerRadius="12" Padding="14,10">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="Cancel" Command="{Binding Scripts.CancelConfirmCommand}" />
+                    <Button Classes="amber" Content="Run" Command="{Binding Scripts.ConfirmRunCommand}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Scripts.ConfirmText}" Foreground="{DynamicResource AmberInk}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+
+              <Border IsVisible="{Binding Scripts.HasConfigError}" Background="{DynamicResource AmberBg}" CornerRadius="10" Padding="12,8">
+                <TextBlock Text="{Binding Scripts.ConfigError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+              </Border>
+
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="primary" Content="New script" Command="{Binding Scripts.NewScriptCommand}" />
+                <Button Content="{Binding Scripts.TeamFileLabel}" Command="{Binding Scripts.OpenTeamFileCommand}" ToolTip.Tip="In the repository, shared with the team" />
+                <Button Content="{Binding Scripts.LocalFileLabel}" Command="{Binding Scripts.OpenLocalFileCommand}" ToolTip.Tip="Only on this machine; added to .git/info/exclude" />
+              </WrapPanel>
+
+              <!-- Add / edit form -->
+              <Border Classes="card" IsVisible="{Binding Scripts.IsFormOpen}">
+                <StackPanel Spacing="12">
+                  <TextBlock Classes="h2" Text="Script" />
+                  <Grid ColumnDefinitions="*,16,2*" RowDefinitions="Auto,Auto,12,Auto,Auto">
+                    <TextBlock Classes="muted" Text="Name" />
+                    <TextBox Grid.Row="1" Text="{Binding Scripts.FormName}" PlaceholderText="DB update" />
+                    <TextBlock Grid.Column="2" Classes="muted" Text="Command" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Classes="mono" Text="{Binding Scripts.FormCommand}" PlaceholderText="dotnet run" FontFamily="{StaticResource Mono}" />
+                    <TextBlock Grid.Row="3" Classes="muted" Text="Folder (relative to the project)" />
+                    <TextBox Grid.Row="4" Text="{Binding Scripts.FormCwd}" PlaceholderText="Data/Webshop.DbUpdate" FontFamily="{StaticResource Mono}" />
+                    <WrapPanel Grid.Row="4" Grid.Column="2" ItemSpacing="18" VerticalAlignment="Center">
+                      <CheckBox IsChecked="{Binding Scripts.FormInApp}" Content="Run inside the app" ToolTip.Tip="Show output here instead of opening a terminal" />
+                      <CheckBox IsChecked="{Binding Scripts.FormConfirm}" Content="Ask before running" />
+                      <CheckBox IsChecked="{Binding Scripts.FormPinned}" Content="Button in the header" />
+                    </WrapPanel>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="Save for the team" Command="{Binding Scripts.SaveForTeamCommand}" ToolTip.Tip=".projectsmanager.json (commit it to share)" />
+                    <Button Content="Save just for me" Command="{Binding Scripts.SaveForMeCommand}" ToolTip.Tip=".projectsmanager.local.json (not in git)" />
+                    <Button Content="Cancel" Command="{Binding Scripts.CancelFormCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Configured scripts -->
+              <StackPanel Spacing="6">
+                <TextBlock Classes="h2" Text="Scripts" />
+                <Border Classes="card" IsVisible="{Binding !Scripts.HasScripts}">
+                  <TextBlock Classes="muted" FontSize="14" TextWrapping="Wrap"
+                             Text="No scripts yet. Add one, or pick a suggestion below. Scripts are saved in .projectsmanager.json (team) or .projectsmanager.local.json (just you)." />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Scripts.Scripts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ScriptItem">
+                      <Border Classes="card" Margin="0,0,0,8" Padding="14,10">
+                        <DockPanel>
+                          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Button Classes="small" Content="Folder" Command="{Binding OpenFolderCommand}" />
+                            <Button Classes="small" Content="Edit" Command="{Binding EditCommand}" />
+                            <Button Classes="small" Content="Remove">
+                              <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                  <StackPanel Spacing="10" MaxWidth="260">
+                                    <TextBlock Text="Remove this script from the project file?" TextWrapping="Wrap" />
+                                    <Button Classes="small" Content="Remove script" Command="{Binding RemoveCommand}" />
+                                  </StackPanel>
+                                </Flyout>
+                              </Button.Flyout>
+                            </Button>
+                            <Button Classes="primary" Command="{Binding RunCommand}" MinWidth="80">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="▶" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock Text="Run" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                          </StackPanel>
+                          <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <Border Classes="pill"><TextBlock Text="{Binding Where}" FontSize="12" /></Border>
+                              <Border Classes="pill" IsVisible="{Binding IsLocal}"><TextBlock Text="just me" FontSize="12" /></Border>
+                              <Border Classes="pill" IsVisible="{Binding NeedsConfirm}" Background="{DynamicResource AmberBg}"><TextBlock Text="asks first" FontSize="12" Foreground="{DynamicResource AmberInk}" /></Border>
+                              <TextBlock Text="folder not found" FontSize="12" Foreground="{DynamicResource Danger}" IsVisible="{Binding FolderMissing}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Classes="mono" TextTrimming="CharacterEllipsis">
+                              <Run Text="{Binding Command}" /><Run Text="   in " Foreground="{DynamicResource Muted}" /><Run Text="{Binding FolderLabel}" Foreground="{DynamicResource Muted}" />
+                            </TextBlock>
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Suggestions -->
+              <Expander Classes="fold" IsVisible="{Binding Scripts.HasSuggestions}">
+                <Expander.Header><TextBlock Classes="h2" Text="{Binding Scripts.SuggestionsHeader}" /></Expander.Header>
+                <StackPanel Spacing="6">
+                <TextBlock Classes="muted" Text="dotnet tools, DbUpdate and AppHost projects, npm scripts. Add one to adjust and save it." />
+                <ItemsControl ItemsSource="{Binding Scripts.Suggestions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="m:ScriptDef">
+                      <Border Background="{DynamicResource Card}" CornerRadius="8" Padding="12,6,6,6" Margin="0,2">
+                        <DockPanel>
+                          <Button DockPanel.Dock="Right" Classes="small" Content="Add…"
+                                  Command="{Binding $parent[UserControl].((vm:ProjectPageViewModel)DataContext).Scripts.UseSuggestionCommand}" CommandParameter="{Binding}" />
+                          <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding Name}" FontWeight="Medium" /><Run Text="    " /><Run Text="{Binding Command}" FontFamily="{StaticResource Mono}" FontSize="12.5" Foreground="{DynamicResource Muted}" />
+                          </TextBlock>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Output of the last in-app run -->
+          <GridSplitter Grid.Row="1" Height="5" Background="{DynamicResource Line}" IsVisible="{Binding Scripts.HasOutput}" ResizeDirection="Rows" />
+          <DockPanel Grid.Row="2" Height="280" IsVisible="{Binding Scripts.HasOutput}" Background="{DynamicResource Console}">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="16,6">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                  <Button Classes="small" Content="Stop" Command="{Binding Scripts.StopCommand}" IsVisible="{Binding Scripts.IsRunning}" />
+                  <Button Classes="small" Content="Copy" Command="{Binding Scripts.CopyOutputCommand}" />
+                  <Button Classes="small" Content="Close" Command="{Binding Scripts.ClearOutputCommand}" IsVisible="{Binding !Scripts.IsRunning}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                  <ProgressBar IsIndeterminate="True" Width="40" IsVisible="{Binding Scripts.IsRunning}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Scripts.RunStatus}" FontWeight="SemiBold" VerticalAlignment="Center" Classes.failed="{Binding Scripts.RunFailed}">
+                    <TextBlock.Styles>
+                      <Style Selector="TextBlock.failed"><Setter Property="Foreground" Value="{DynamicResource Danger}" /></Style>
+                    </TextBlock.Styles>
+                  </TextBlock>
+                  <TextBlock Classes="mono" Foreground="{DynamicResource Muted}" Text="{Binding Scripts.RunTitle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="OutputScroll" Padding="16,8">
+              <ItemsControl ItemsSource="{Binding Scripts.Output}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:OutputLine">
+                    <SelectableTextBlock Classes="mono" Text="{Binding Text}" TextWrapping="Wrap" Classes.err="{Binding IsError}">
+                      <SelectableTextBlock.Styles>
+                        <Style Selector="SelectableTextBlock.err"><Setter Property="Foreground" Value="{DynamicResource Danger}" /></Style>
+                      </SelectableTextBlock.Styles>
+                    </SelectableTextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============ Release ============ -->
+      <TabItem Header="Release" IsVisible="{Binding Item.HasVersion}">
+        <Grid ColumnDefinitions="400,*">
+          <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,1,0">
+            <ScrollViewer>
+              <StackPanel Margin="20,16" Spacing="18">
+
+                <!-- Version -->
+                <StackPanel Spacing="8">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="small" Content="Refresh" Click="ReleaseRefresh_Click" />
+                    <TextBlock Text="{Binding Release.VersionText}" FontSize="26" FontWeight="SemiBold" FontFamily="{StaticResource Display}" />
+                  </DockPanel>
+                  <TextBlock Classes="muted" Text="{Binding Release.BranchText}" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding Release.Versions}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:VersionRow">
+                        <DockPanel Margin="0,3">
+                          <TextBlock DockPanel.Dock="Right" Classes="mono" Text="{Binding Value}" Classes.attention="{Binding Attention}">
+                            <TextBlock.Styles>
+                              <Style Selector="TextBlock.attention"><Setter Property="Foreground" Value="{DynamicResource AmberInk}" /></Style>
+                            </TextBlock.Styles>
+                          </TextBlock>
+                          <TextBlock Classes="muted" Text="{Binding Source}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl ItemsSource="{Binding Release.Warnings}" IsVisible="{Binding Release.HasWarnings}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <Border Background="{DynamicResource AmberBg}" CornerRadius="8" Padding="10,6" Margin="0,2">
+                          <TextBlock Text="{Binding}" Foreground="{DynamicResource AmberInk}" TextWrapping="Wrap" FontSize="13" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- This branch -->
+                <StackPanel Spacing="8" IsVisible="{Binding Release.CanEditBranchNotes}">
+                  <TextBlock Classes="h2" Text="This branch" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap"
+                             Text="Write what this branch changes for users in its own file. It is merged into the release notes when you release, and never conflicts with other branches." />
+                  <Button Classes="primary" Content="{Binding Release.BranchFragmentLabel}" Command="{Binding Release.EditBranchNotesCommand}" />
+                </StackPanel>
+
+                <!-- Release wizard (main branch) -->
+                <StackPanel Spacing="8" IsVisible="{Binding Release.OnMain}">
+                  <TextBlock Classes="h2" Text="New release" />
+                  <StackPanel Spacing="2">
+                    <RadioButton GroupName="bump" Content="{Binding Release.PatchLabel}" IsChecked="{Binding Release.BumpPatch}" />
+                    <RadioButton GroupName="bump" Content="{Binding Release.MinorLabel}" IsChecked="{Binding Release.BumpMinor}" />
+                    <RadioButton GroupName="bump" Content="{Binding Release.MajorLabel}" IsChecked="{Binding Release.BumpMajor}" />
+                  </StackPanel>
+                  <Button Content="Draft release notes" Command="{Binding Release.PrepareReleaseCommand}" IsVisible="{Binding !Release.HasPlan}" />
+
+                  <Border Classes="card" IsVisible="{Binding Release.HasPlan}" Padding="14">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Release.PlanTitle}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted" Text="Edit the draft on the right. Then:" />
+                      <ItemsControl ItemsSource="{Binding Release.Steps}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="13" Margin="0,1" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ItemsControl ItemsSource="{Binding Release.Problems}" IsVisible="{Binding Release.HasProblems}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" FontSize="13" Margin="0,1" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary" Content="Commit and tag" IsEnabled="{Binding Release.CanApply}" x:Name="ApplyReleaseButton">
+                          <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedLeft">
+                              <StackPanel Spacing="10" MaxWidth="280">
+                                <TextBlock Text="Write the files, commit and create the tag? Nothing is pushed yet." TextWrapping="Wrap" />
+                                <Button Classes="small primary" Content="Commit and tag" Click="ApplyRelease_Click" />
+                              </StackPanel>
+                            </Flyout>
+                          </Button.Flyout>
+                        </Button>
+                        <Button Content="Cancel" Command="{Binding Release.CancelReleaseCommand}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="card" IsVisible="{Binding Release.CanPush}" Padding="14">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Release.PushText}" TextWrapping="Wrap" />
+                      <Button Classes="primary" Content="Push with tags">
+                        <Button.Flyout>
+                          <Flyout Placement="TopEdgeAlignedLeft">
+                            <StackPanel Spacing="10" MaxWidth="260">
+                              <TextBlock Text="Push the branch and the new tag to the remote?" TextWrapping="Wrap" />
+                              <Button Classes="small primary" Content="Push" Command="{Binding Release.PushCommand}" />
+                            </StackPanel>
+                          </Flyout>
+                        </Button.Flyout>
+                      </Button>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- Unreleased fragments and open.md -->
+                <StackPanel Spacing="4" IsVisible="{Binding Release.HasFragments}">
+                  <TextBlock Classes="h2" Text="Waiting for the next release" />
+                  <ItemsControl ItemsSource="{Binding Release.Fragments}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:DocRow">
+                        <Button Classes="row" MinHeight="34" Command="{Binding $parent[UserControl].((vm:ProjectPageViewModel)DataContext).Release.OpenDocCommand}" CommandParameter="{Binding}">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Label}" />
+                            <TextBlock Classes="mono" Foreground="{DynamicResource Muted}" FontSize="11.5" Text="{Binding RelativePath}" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Commits -->
+                <Expander Classes="fold" IsVisible="{Binding Release.HasCommits}">
+                  <Expander.Header><TextBlock Classes="h2" Text="{Binding Release.CommitsHeader}" /></Expander.Header>
+                  <ItemsControl ItemsSource="{Binding Release.Commits}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="m:GitCommit">
+                        <DockPanel Margin="0,3">
+                          <TextBlock DockPanel.Dock="Left" Classes="mono" Text="{Binding Sha}" Foreground="{DynamicResource AccentInk}" Margin="0,0,10,0" />
+                          <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis" FontSize="13" ToolTip.Tip="{Binding When}" />
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Expander>
+
+                <!-- Past release notes -->
+                <Expander Classes="fold" IsVisible="{Binding Release.HasReleaseNotes}">
+                  <Expander.Header><TextBlock Classes="h2" Text="{Binding Release.ReleaseNotesTitle}" /></Expander.Header>
+                  <ItemsControl ItemsSource="{Binding Release.ReleaseNotes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:DocRow">
+                        <Button Classes="row" MinHeight="32" Content="{Binding Label}"
+                                Command="{Binding $parent[UserControl].((vm:ProjectPageViewModel)DataContext).Release.OpenDocCommand}" CommandParameter="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Expander>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+
+          <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1" Padding="16,8" MinHeight="47">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="small" Content="Open in VS Code" Command="{Binding Release.OpenDocInCodeCommand}" IsVisible="{Binding Release.DocPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <DockPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding Release.DocStatus}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                  <TextBlock Classes="mono" Text="{Binding Release.DocTitle}" VerticalAlignment="Center" TextTrimming="LeadingCharacterEllipsis" ToolTip.Tip="{Binding Release.DocTitle}" />
+                </DockPanel>
+              </DockPanel>
+            </Border>
+            <Panel>
+              <TextBlock Classes="muted" FontSize="14" Margin="24" TextWrapping="Wrap" IsVisible="{Binding !Release.HasDoc}"
+                         Text="Open release notes, a branch's notes or draft a release to edit it here." />
+              <c:MarkdownEditor x:Name="ReleaseEditor" IsVisible="{Binding Release.HasDoc}" />
+            </Panel>
+          </DockPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============ Project settings ============ -->
+      <TabItem Header="Project settings">
+        <ScrollViewer BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+          <StackPanel Margin="28,20" Spacing="22" MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Display name" />
+              <TextBox Text="{Binding DisplayName}" PlaceholderText="{Binding Item.Info.Name}" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Customer" />
+              <TextBox Text="{Binding Customer}" PlaceholderText="{Binding Item.Info.Customer}" />
+              <TextBlock Classes="muted" Text="Used in the notes folder name. Takes effect after a rescan." />
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Where notes live" />
+              <RadioButton GroupName="notes" IsChecked="{Binding UseDefaultNotes}">
+                <StackPanel>
+                  <TextBlock Text="Notes folder (default)" />
+                  <TextBlock Classes="mono" Foreground="{DynamicResource Muted}" Text="{Binding DefaultNotesFolder}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton GroupName="notes" IsChecked="{Binding UseCustomNotes}" Content="Custom folder (absolute, or relative to the project)" />
+              <TextBox Text="{Binding CustomNotesPath}" IsEnabled="{Binding UseCustomNotes}" Margin="28,0,0,0" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Visibility" />
+              <CheckBox IsChecked="{Binding Item.Favorite}" Content="Pinned to favorites" />
+              <CheckBox IsChecked="{Binding Hidden}" Content="Hide from the project list (show again in Settings)" />
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Found in this folder" />
+              <ItemsControl ItemsSource="{Binding FoundFiles}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Classes="mono" FontSize="13.5" Text="{Binding}" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

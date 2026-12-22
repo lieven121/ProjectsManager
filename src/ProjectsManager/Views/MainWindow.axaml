@@ -1,0 +1,139 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ProjectsManager.ViewModels"
+        xmlns:v="using:ProjectsManager.Views"
+        x:Class="ProjectsManager.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="ProjectsManager"
+        Icon="/Assets/app.ico"
+        Width="1360" Height="860" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
+    <DataTemplate DataType="vm:ProjectPageViewModel"><v:ProjectView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="270,*" RowDefinitions="*,Auto">
+
+    <!-- Sidebar -->
+    <Border Grid.RowSpan="2" Background="{DynamicResource Sidebar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="12,16,12,12">
+        <StackPanel DockPanel.Dock="Top" Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,0,4">
+            <Image Source="/Assets/app.ico" Width="24" Height="24" />
+            <TextBlock Text="ProjectsManager" FontFamily="{StaticResource Display}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBox Text="{Binding SearchText}" PlaceholderText="Search projects" />
+          <Button Classes="row" Classes.selected="{Binding IsHome}" Command="{Binding GoHomeCommand}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding BehindLabel}" IsVisible="{Binding AnyBehind}" Foreground="{DynamicResource Amber}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="avatar" Width="30" Height="30" Background="{DynamicResource RowSelected}">
+                  <PathIcon Data="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" Width="15" Height="15" Foreground="{DynamicResource Ink2}" />
+                </Border>
+                <TextBlock Text="All projects" VerticalAlignment="Center" FontWeight="Medium" />
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsScanning}" Height="3" MinHeight="3" />
+          <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button Classes="small" Content="Rescan" Command="{Binding RescanCommand}" ToolTip.Tip="Look for new or removed projects" />
+            <Button Classes="small" Content="Settings" Command="{Binding OpenSettingsCommand}" />
+            <Button Classes="small" Content="Hide to tray" Click="HideToTray_Click" />
+          </WrapPanel>
+        </StackPanel>
+
+        <ScrollViewer Margin="0,6,0,0">
+          <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:SidebarGroup">
+                <StackPanel>
+                  <TextBlock Classes="muted" Text="{Binding Label}" Margin="10,12,0,4" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate DataType="vm:ProjectItemViewModel">
+                        <Button Classes="row" Classes.selected="{Binding IsSelected}" Command="{Binding OpenCommand}" Margin="0,1">
+                          <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding BehindText}" IsVisible="{Binding IsBehind}" Foreground="{DynamicResource Amber}" FontSize="13" FontWeight="SemiBold" ToolTip.Tip="Commits behind the remote" />
+                              <TextBlock Text="{Binding SessionCountText}" IsVisible="{Binding HasSessions}" Foreground="{DynamicResource ClayInk}" FontSize="13" FontWeight="SemiBold" ToolTip.Tip="Claude Code sessions" />
+                            </StackPanel>
+                            <Border Classes="avatar" DockPanel.Dock="Left" Width="30" Height="30" Background="{Binding Accent}" Margin="0,0,10,0">
+                              <TextBlock Text="{Binding Initial}" FontSize="14" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="muted" Text="{Binding Meta}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </DockPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Page -->
+    <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+
+    <!-- Status bar: kept below the page so the native editor never covers it -->
+    <Border Grid.Column="1" Grid.Row="1" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}"
+            Background="{DynamicResource StatusBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="16,8">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="small" Content="Dismiss" Command="{Binding DismissToastCommand}" />
+        <SelectableTextBlock Text="{Binding Toast}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"
+                             Foreground="{DynamicResource Ink}"
+                             Classes.error="{Binding ToastIsError}" Classes.warning="{Binding ToastIsWarning}">
+          <SelectableTextBlock.Styles>
+            <Style Selector="SelectableTextBlock.error"><Setter Property="Foreground" Value="{DynamicResource Danger}" /></Style>
+            <Style Selector="SelectableTextBlock.warning"><Setter Property="Foreground" Value="{DynamicResource AmberInk}" /></Style>
+          </SelectableTextBlock.Styles>
+        </SelectableTextBlock>
+      </DockPanel>
+    </Border>
+
+    <!-- Ctrl+P command palette. A popup is its own window, so the native editor can't cover it. -->
+    <Popup Grid.ColumnSpan="2" x:Name="PalettePopup" IsOpen="{Binding Palette.IsOpen, Mode=TwoWay}" IsLightDismissEnabled="True"
+           PlacementTarget="{Binding $parent[Window]}" Placement="AnchorAndGravity" PlacementAnchor="Top" PlacementGravity="Bottom"
+           VerticalOffset="70" Opened="Palette_Opened">
+      <Border Width="640" Background="{DynamicResource Card}" BorderBrush="{DynamicResource ControlLine}" BorderThickness="1"
+              CornerRadius="12" Padding="10" BoxShadow="0 12 32 0 #66000000">
+        <DockPanel>
+          <TextBox DockPanel.Dock="Top" x:Name="PaletteBox" Text="{Binding Palette.Query}" PlaceholderText="Go to a project, pull, open, run a script…"
+                   FontSize="15" KeyDown="PaletteBox_KeyDown">
+            <TextBox.InnerLeftContent>
+              <PathIcon Data="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" Width="14" Height="14" Margin="12,0,0,0" Foreground="{DynamicResource Muted}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <TextBlock DockPanel.Dock="Top" Classes="muted" Text="No commands match." Margin="8,12,8,4"
+                     IsVisible="{Binding !Palette.Results.Count}" />
+          <ListBox x:Name="PaletteList" Classes="notes" ItemsSource="{Binding Palette.Results}" SelectedItem="{Binding Palette.Selected}"
+                   MaxHeight="440" Margin="0,8,0,0" Tapped="PaletteList_Tapped">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:PaletteCommand">
+                <DockPanel>
+                  <Border DockPanel.Dock="Left" Classes="pill" Margin="0,0,10,0" MinWidth="96" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Group}" FontSize="12" Foreground="{DynamicResource Muted}" />
+                  </Border>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Classes="muted" FontSize="12.5" Margin="12,0,0,0"
+                             VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Title}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Popup>
+  </Grid>
+</Window>

@@ -1,0 +1,26 @@
+{
+  "scripts": [
+    {
+      "name": "Release & install",
+      "command": "pwsh -NoProfile -File scripts/release.ps1",
+      "output": "terminal",
+      "pinned": true
+    },
+    {
+      "name": "Reinstall current version",
+      "command": "pwsh -NoProfile -File scripts/release.ps1 -Bump none",
+      "output": "terminal"
+    },
+    {
+      "name": "Build editor",
+      "command": "node node_modules/vite/bin/vite.js build",
+      "cwd": "editor-src",
+      "output": "app"
+    }
+  ],
+  "version": {
+    "tagPrefix": "v",
+    "mainBranch": "main",
+    "files": ["Directory.Build.props"]
+  }
+}

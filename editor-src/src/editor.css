@@ -1,0 +1,53 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #15181e;
+}
+
+#app {
+  min-height: 100%;
+}
+
+.milkdown {
+  --crepe-color-background: #15181e;
+  --crepe-color-surface: #1c2028;
+  --crepe-color-surface-low: #171a20;
+  --crepe-color-primary: #8fb0ff;
+  --crepe-font-title: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --crepe-font-default: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --crepe-font-code: 'Cascadia Code', Consolas, monospace;
+}
+
+/* Light theme: set by window.pm.setTheme('light'). Matches the app's light palette. */
+html[data-theme='light'],
+html[data-theme='light'] body {
+  background: #ffffff;
+  color-scheme: light;
+}
+
+html[data-theme='light'] .milkdown {
+  --crepe-color-background: #ffffff;
+  --crepe-color-on-background: #1b1f27;
+  --crepe-color-surface: #f6f7f9;
+  --crepe-color-surface-low: #eceef2;
+  --crepe-color-on-surface: #1b1f27;
+  --crepe-color-on-surface-variant: #5f6878;
+  --crepe-color-outline: #a9b0bc;
+  --crepe-color-primary: #2f5fd8;
+  --crepe-color-secondary: #d8deea;
+  --crepe-color-on-secondary: #1b1f27;
+  --crepe-color-inverse: #f0f2f5;
+  --crepe-color-on-inverse: #1b1f27;
+  --crepe-color-inline-code: #b3261e;
+  --crepe-color-error: #b3261e;
+  --crepe-color-hover: #e2e5eb;
+  --crepe-color-selected: #d8deea;
+  --crepe-color-inline-area: #e6e9ef;
+  --crepe-shadow-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.12), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+  --crepe-shadow-2: 0px 2px 6px 2px rgba(0, 0, 0, 0.12), 0px 1px 2px 0px rgba(0, 0, 0, 0.2);
+}
+
+.milkdown .ProseMirror {
+  padding: 32px 56px 120px;
+  max-width: 860px;
+}

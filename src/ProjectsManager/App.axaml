@@ -1,0 +1,93 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ProjectsManager.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Bg" Color="#111317" />
+          <SolidColorBrush x:Key="Sidebar" Color="#171A20" />
+          <SolidColorBrush x:Key="Card" Color="#171A20" />
+          <SolidColorBrush x:Key="Line" Color="#242935" />
+          <SolidColorBrush x:Key="Control" Color="#1F2430" />
+          <SolidColorBrush x:Key="ControlLine" Color="#2C3240" />
+          <SolidColorBrush x:Key="Ink" Color="#E8EAF0" />
+          <SolidColorBrush x:Key="Ink2" Color="#C3C9D4" />
+          <SolidColorBrush x:Key="Muted" Color="#9AA3B2" />
+          <SolidColorBrush x:Key="StatusBar" Color="#0B0D10" />
+          <SolidColorBrush x:Key="EditorBg" Color="#15181E" />
+          <SolidColorBrush x:Key="RowHover" Color="#20242E" />
+          <SolidColorBrush x:Key="RowSelected" Color="#262C3A" />
+          <SolidColorBrush x:Key="RowSelectedHover" Color="#2B3242" />
+          <SolidColorBrush x:Key="Pill" Color="#232836" />
+          <SolidColorBrush x:Key="Accent" Color="#3D6DEA" />
+          <SolidColorBrush x:Key="AccentHover" Color="#4F7CF0" />
+          <SolidColorBrush x:Key="AccentInk" Color="#8FB0FF" />
+          <SolidColorBrush x:Key="AccentBg" Color="#1D2742" />
+          <SolidColorBrush x:Key="Clay" Color="#C8643F" />
+          <SolidColorBrush x:Key="ClayHover" Color="#D4714C" />
+          <SolidColorBrush x:Key="ClayInk" Color="#F0A07E" />
+          <SolidColorBrush x:Key="Amber" Color="#F0B553" />
+          <SolidColorBrush x:Key="AmberHover" Color="#F6C46E" />
+          <SolidColorBrush x:Key="OnAmber" Color="#1A1408" />
+          <SolidColorBrush x:Key="AmberInk" Color="#F6CF86" />
+          <SolidColorBrush x:Key="AmberText" Color="#D9C49C" />
+          <SolidColorBrush x:Key="AmberBg" Color="#2B2213" />
+          <SolidColorBrush x:Key="AmberLine" Color="#6E5320" />
+          <SolidColorBrush x:Key="GoodInk" Color="#9FD9B5" />
+          <SolidColorBrush x:Key="GoodBg" Color="#17291F" />
+          <SolidColorBrush x:Key="Danger" Color="#FF8A80" />
+          <SolidColorBrush x:Key="OnAvatar" Color="#0F1115" />
+          <SolidColorBrush x:Key="Console" Color="#0D0F13" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Bg" Color="#F6F7F9" />
+          <SolidColorBrush x:Key="Sidebar" Color="#ECEEF2" />
+          <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Line" Color="#DCE0E7" />
+          <SolidColorBrush x:Key="Control" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ControlLine" Color="#CDD2DB" />
+          <SolidColorBrush x:Key="Ink" Color="#1B1F27" />
+          <SolidColorBrush x:Key="Ink2" Color="#3D4452" />
+          <SolidColorBrush x:Key="Muted" Color="#5F6878" />
+          <SolidColorBrush x:Key="StatusBar" Color="#E6E9EE" />
+          <SolidColorBrush x:Key="EditorBg" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RowHover" Color="#E2E5EB" />
+          <SolidColorBrush x:Key="RowSelected" Color="#D8DEEA" />
+          <SolidColorBrush x:Key="RowSelectedHover" Color="#CFD6E4" />
+          <SolidColorBrush x:Key="Pill" Color="#E6E9EF" />
+          <SolidColorBrush x:Key="Accent" Color="#2F5FD8" />
+          <SolidColorBrush x:Key="AccentHover" Color="#3D6DEA" />
+          <SolidColorBrush x:Key="AccentInk" Color="#2A55C4" />
+          <SolidColorBrush x:Key="AccentBg" Color="#E1E9FC" />
+          <SolidColorBrush x:Key="Clay" Color="#C05A35" />
+          <SolidColorBrush x:Key="ClayHover" Color="#CC6741" />
+          <SolidColorBrush x:Key="ClayInk" Color="#A84A27" />
+          <SolidColorBrush x:Key="Amber" Color="#E9A93A" />
+          <SolidColorBrush x:Key="AmberHover" Color="#F0B553" />
+          <SolidColorBrush x:Key="OnAmber" Color="#1A1408" />
+          <SolidColorBrush x:Key="AmberInk" Color="#8A5A00" />
+          <SolidColorBrush x:Key="AmberText" Color="#6B5222" />
+          <SolidColorBrush x:Key="AmberBg" Color="#FFF3DC" />
+          <SolidColorBrush x:Key="AmberLine" Color="#E9C27A" />
+          <SolidColorBrush x:Key="GoodInk" Color="#1F7A45" />
+          <SolidColorBrush x:Key="GoodBg" Color="#DDF3E5" />
+          <SolidColorBrush x:Key="Danger" Color="#C62828" />
+          <SolidColorBrush x:Key="OnAvatar" Color="#0F1115" />
+          <SolidColorBrush x:Key="Console" Color="#FBFBFC" />
+        </ResourceDictionary>
+
+      </ResourceDictionary.ThemeDictionaries>
+      <FontFamily x:Key="Mono">Cascadia Mono, Consolas, monospace</FontFamily>
+      <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI, Inter</FontFamily>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="/Styles.axaml" />
+  </Application.Styles>
+</Application>
